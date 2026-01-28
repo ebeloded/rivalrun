@@ -1,1 +1,83 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bebas Neue", sans-serif;
+  --font-comic: "Comic Neue", cursive;
+
+  --color-zhenya-primary: #c62828;
+  --color-zhenya-secondary: #ffebee;
+  --color-ellz-primary: #2e7d32;
+  --color-ellz-secondary: #e8f5e9;
+  --color-paper-beige: #fdf6e3;
+}
+
+:root {
+  --zhenya-primary: #c62828;
+  --zhenya-secondary: #ffebee;
+  --ellz-primary: #2e7d32;
+  --ellz-secondary: #e8f5e9;
+  --paper-beige: #fdf6e3;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-gray-900 bg-stone-100;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+  }
+}
+
+@layer components {
+  .comic-border {
+    @apply border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  .comic-panel {
+    @apply bg-white border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] p-4 relative overflow-hidden;
+  }
+
+  .comic-text {
+    font-family: var(--font-comic);
+  }
+
+  .halftone-bg {
+    background-image: radial-gradient(circle, #000 1px, transparent 1px);
+    background-size: 10px 10px;
+    opacity: 0.15;
+  }
+
+  .sunburst-red {
+    background: radial-gradient(
+      circle at center,
+      rgba(198, 40, 40, 0.3) 0%,
+      rgba(198, 40, 40, 0.1) 40%,
+      transparent 70%
+    );
+  }
+
+  .speedlines-green {
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(46, 125, 50, 0.1) 10px,
+        rgba(46, 125, 50, 0.1) 20px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 10px,
+        rgba(46, 125, 50, 0.1) 10px,
+        rgba(46, 125, 50, 0.1) 20px
+      );
+  }
+}

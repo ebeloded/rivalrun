@@ -24,17 +24,18 @@ bun run deploy       # Build and deploy to Cloudflare Pages
 
 ## Architecture
 
-**Main page**: `src/routes/+page.svelte` - single-page app
+**Main page**: `src/routes/+page.svelte` - single-page app with server-side data loading
 
-**Planned structure under `src/lib/`**:
-- `components/` - AthletePanel, WinProbabilityMeter, TaleOfTheTape, RecentRuns, Header
-- `data/mock.ts` - Mock Strava data for demo mode
-- `services/strava.ts` - Strava API client
-- `stores/app.ts` - Demo mode toggle, athlete data state
+**Structure under `src/lib/`**:
+- `components/` - AthletePanel, WinProbabilityMeter, StatComparison, RecentRuns, Header, StatCard
+- `data/mock.ts` - Mock Strava data for demo mode and fallback
+- `services/strava.ts` - Strava API client (token refresh, activity fetching, data transformation)
 - `types/index.ts` - Athlete, AthleteStats, Run interfaces
-- `utils/probability.ts` - Win probability calculation
 
-**Server routes** (`src/routes/api/strava/`): Handle Strava OAuth and data fetching
+**Server routes**:
+- `src/routes/+page.server.ts` - Loads athlete data from KV/Strava with caching
+- `src/routes/api/strava/authorize/` - Initiates OAuth flow
+- `src/routes/api/strava/callback/` - Handles OAuth callback, stores tokens in KV
 
 ## Key Types
 
@@ -62,12 +63,25 @@ CSS variables for theming:
 
 Comic book aesthetic: bold borders, halftone patterns, condensed bold fonts (Bebas Neue), high contrast.
 
-## Environment Variables
+## Cloudflare Configuration
 
-For Strava integration (set in Cloudflare dashboard):
-```
-STRAVA_CLIENT_ID
-STRAVA_CLIENT_SECRET
-ZHENYA_REFRESH_TOKEN
-ELLZ_REFRESH_TOKEN
-```
+**Secrets** (set via `wrangler secret put`):
+- `STRAVA_CLIENT_ID` - Strava API app client ID
+- `STRAVA_CLIENT_SECRET` - Strava API app client secret
+
+**KV Namespace** (`RIVALRUN_KV`):
+- `tokens:zhenya` / `tokens:ellz` - Strava refresh/access tokens (auto-rotated)
+- `athletes:zhenya` / `athletes:ellz` - Cached athlete data (1-hour TTL)
+
+**Data Flow**:
+1. Page load checks KV cache for athlete data
+2. If expired/missing, refreshes Strava access token
+3. Fetches activities and stats from Strava API
+4. Transforms to Athlete type and caches in KV
+5. New refresh token stored back to KV (Strava rotates these)
+
+**OAuth Flow** (for connecting new athletes):
+1. User clicks "Connect Strava" -> `/api/strava/authorize?athlete=ellz`
+2. Redirects to Strava authorization page
+3. User approves -> Strava redirects to `/api/strava/callback`
+4. Callback exchanges code for tokens and stores in KV
