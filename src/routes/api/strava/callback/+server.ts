@@ -19,8 +19,8 @@ export const GET: RequestHandler = async ({ url, platform }) => {
 		return new Response('Missing authorization code', { status: 400 });
 	}
 
-	if (!state || !['zhenya', 'ellz'].includes(state)) {
-		return new Response('Invalid state parameter', { status: 400 });
+	if (state !== 'zhenya') {
+		return new Response('Invalid state parameter. Only zhenya OAuth is supported.', { status: 400 });
 	}
 
 	const { RIVALRUN_KV, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } = platform.env;

@@ -69,8 +69,8 @@
     <h2>{data.ellz.name}</h2>
     <p>Connected to Strava: {data.ellzConnected ? 'yes' : 'no'}</p>
 
-    {#if !data.ellzConnected}
-      <a href="/api/strava/authorize?athlete=ellz">Connect Strava</a>
+    {#if data.ellzUsingMockData}
+      <p>Using dummy data until separate Ellz Strava app/token is configured.</p>
     {/if}
 
     <h3>Stats</h3>

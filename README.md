@@ -93,24 +93,29 @@ Each factor is normalized to a 0-1 scale, weighted, and combined. The formula is
 
 ## Strava Integration
 
-Each athlete must authorize their Strava account separately. The app uses refresh tokens stored server-side to fetch recent activities.
+Zhenya uses OAuth through this app. Ellz uses a separate Strava app/token setup and falls back to mock data until those credentials are configured.
 
 ### Required Scopes
 - `read` - Basic profile info
 - `activity:read` - Access to activities
 
 ### Setup
-1. Create a Strava API application at [strava.com/settings/api](https://www.strava.com/settings/api)
-2. Each athlete authorizes once to obtain a refresh token
-3. Store tokens as environment variables
+1. Create a Strava API application for Zhenya at [strava.com/settings/api](https://www.strava.com/settings/api)
+2. Authorize Zhenya once through `/api/strava/authorize?athlete=zhenya`
+3. Configure Ellz with a separate app/token via environment variables
 
 ## Environment Variables
 
 ```
 STRAVA_CLIENT_ID=your_client_id
 STRAVA_CLIENT_SECRET=your_client_secret
-ZHENYA_REFRESH_TOKEN=zhenya_token
-ELLZ_REFRESH_TOKEN=ellz_token
+ELLZ_STRAVA_CLIENT_ID=ellz_client_id
+ELLZ_STRAVA_CLIENT_SECRET=ellz_client_secret
+ELLZ_STRAVA_REFRESH_TOKEN=ellz_refresh_token
+# optional fallback if refresh flow is not configured
+ELLZ_STRAVA_ACCESS_TOKEN=ellz_access_token
+# optional if known (otherwise fetched from /athlete)
+ELLZ_STRAVA_ATHLETE_ID=123456
 ```
 
 Set these in the Cloudflare Pages dashboard for production.

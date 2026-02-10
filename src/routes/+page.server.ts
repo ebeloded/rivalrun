@@ -1,6 +1,11 @@
 import type { PageServerLoad } from './$types';
 import type { Athlete } from '$lib/types';
-import { fetchAthleteData, type AthleteConfig } from '$lib/services/strava';
+import {
+	fetchAthleteData,
+	fetchAthleteDataFromAccessToken,
+	fetchAthleteDataWithRefreshToken,
+	type AthleteConfig
+} from '$lib/services/strava';
 import { MOCK_ZHENYA, MOCK_ELLZ } from '$lib/data/mock';
 
 const ATHLETE_CONFIGS: Record<string, AthleteConfig> = {
@@ -25,35 +30,87 @@ const ATHLETE_CONFIGS: Record<string, AthleteConfig> = {
 export const load: PageServerLoad = async ({ platform, url }) => {
 	const demoMode = url.searchParams.get('demo') === 'true';
 
-	if (demoMode || !platform?.env?.RIVALRUN_KV) {
+	if (demoMode || !platform?.env) {
 		return {
 			zhenya: MOCK_ZHENYA,
 			ellz: MOCK_ELLZ,
-			demoMode: true
+			demoMode: true,
+			zhenyaConnected: false,
+			ellzConnected: false,
+			ellzUsingMockData: true
 		};
 	}
 
-	const { RIVALRUN_KV, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } = platform.env;
+	const {
+		RIVALRUN_KV,
+		STRAVA_CLIENT_ID,
+		STRAVA_CLIENT_SECRET,
+		ELLZ_STRAVA_ACCESS_TOKEN,
+		ELLZ_STRAVA_CLIENT_ID,
+		ELLZ_STRAVA_CLIENT_SECRET,
+		ELLZ_STRAVA_REFRESH_TOKEN,
+		ELLZ_STRAVA_ATHLETE_ID
+	} = platform.env;
 
-	const results = await Promise.allSettled([
-		fetchAthleteData(RIVALRUN_KV, 'zhenya', ATHLETE_CONFIGS.zhenya, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET),
-		fetchAthleteData(RIVALRUN_KV, 'ellz', ATHLETE_CONFIGS.ellz, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET)
-	]);
+	let zhenya: Athlete = MOCK_ZHENYA;
+	let zhenyaConnected = false;
+	if (RIVALRUN_KV && STRAVA_CLIENT_ID && STRAVA_CLIENT_SECRET) {
+		try {
+			zhenya = await fetchAthleteData(
+				RIVALRUN_KV,
+				'zhenya',
+				ATHLETE_CONFIGS.zhenya,
+				STRAVA_CLIENT_ID,
+				STRAVA_CLIENT_SECRET
+			);
+			zhenyaConnected = true;
+		} catch (error) {
+			console.error('Failed to fetch Zhenya data, falling back to mock data', error);
+		}
+	}
 
-	const zhenya: Athlete =
-		results[0].status === 'fulfilled' ? results[0].value : MOCK_ZHENYA;
-	const ellz: Athlete =
-		results[1].status === 'fulfilled' ? results[1].value : MOCK_ELLZ;
+	// Ellz uses a separate Strava app/token flow (no OAuth callback in this app).
+	let ellz: Athlete = MOCK_ELLZ;
+	let ellzConnected = false;
 
-	// Track which athletes are using real vs mock data
-	const zhenyaConnected = results[0].status === 'fulfilled';
-	const ellzConnected = results[1].status === 'fulfilled';
+	const ellzAthleteIdRaw = ELLZ_STRAVA_ATHLETE_ID;
+	const ellzAthleteId =
+		ellzAthleteIdRaw && Number.isFinite(Number(ellzAthleteIdRaw))
+			? Number(ellzAthleteIdRaw)
+			: undefined;
+
+	try {
+		if (
+			ELLZ_STRAVA_CLIENT_ID &&
+			ELLZ_STRAVA_CLIENT_SECRET &&
+			ELLZ_STRAVA_REFRESH_TOKEN
+		) {
+			ellz = await fetchAthleteDataWithRefreshToken(
+				ATHLETE_CONFIGS.ellz,
+				ELLZ_STRAVA_CLIENT_ID,
+				ELLZ_STRAVA_CLIENT_SECRET,
+				ELLZ_STRAVA_REFRESH_TOKEN,
+				ellzAthleteId
+			);
+			ellzConnected = true;
+		} else if (ELLZ_STRAVA_ACCESS_TOKEN) {
+			ellz = await fetchAthleteDataFromAccessToken(
+				ELLZ_STRAVA_ACCESS_TOKEN,
+				ATHLETE_CONFIGS.ellz,
+				ellzAthleteId
+			);
+			ellzConnected = true;
+		}
+	} catch (error) {
+		console.error('Failed to fetch Ellz data from separate Strava app/token, falling back to mock data', error);
+	}
 
 	return {
 		zhenya,
 		ellz,
 		demoMode: false,
 		zhenyaConnected,
-		ellzConnected
+		ellzConnected,
+		ellzUsingMockData: !ellzConnected
 	};
 };

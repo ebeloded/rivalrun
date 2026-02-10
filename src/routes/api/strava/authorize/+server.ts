@@ -8,8 +8,8 @@ export const GET: RequestHandler = async ({ url, platform }) => {
 	}
 
 	const athlete = url.searchParams.get('athlete');
-	if (!athlete || !['zhenya', 'ellz'].includes(athlete)) {
-		return new Response('Invalid athlete parameter. Use ?athlete=zhenya or ?athlete=ellz', {
+	if (athlete !== 'zhenya') {
+		return new Response('Only zhenya OAuth is supported. Ellz uses a separate app/token flow.', {
 			status: 400
 		});
 	}

@@ -12,6 +12,11 @@ declare namespace Cloudflare {
 		STRAVA_CLIENT_SECRET: string;
 		ZHENYA_REFRESH_TOKEN: string;
 		ELLZ_REFRESH_TOKEN: string;
+		ELLZ_STRAVA_CLIENT_ID?: string;
+		ELLZ_STRAVA_CLIENT_SECRET?: string;
+		ELLZ_STRAVA_REFRESH_TOKEN?: string;
+		ELLZ_STRAVA_ACCESS_TOKEN?: string;
+		ELLZ_STRAVA_ATHLETE_ID?: string;
 	}
 }
 interface Env extends Cloudflare.Env {}

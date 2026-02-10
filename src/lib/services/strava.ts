@@ -398,18 +398,7 @@ export async function fetchAthleteData(
 		athleteId = athlete.id;
 	}
 
-	// Fetch data from Strava
-	const [activities, stats] = await Promise.all([
-		getAthleteActivities(accessToken, 20),
-		getAthleteStats(accessToken, athleteId)
-	]);
-
-	// Transform to our Athlete type
-	const athlete: Athlete = {
-		...config,
-		stats: calculateAthleteStats(activities, stats),
-		recentRuns: transformActivitiesToRuns(activities.slice(0, 5))
-	};
+	const athlete = await buildAthleteFromAccessToken(accessToken, config, athleteId);
 
 	// Cache for 1 hour
 	await kv.put(`athletes:${athleteKey}`, JSON.stringify(athlete), {
@@ -417,6 +406,52 @@ export async function fetchAthleteData(
 	});
 
 	return athlete;
+}
+
+async function buildAthleteFromAccessToken(
+	accessToken: string,
+	config: AthleteConfig,
+	athleteId?: number
+): Promise<Athlete> {
+	let resolvedAthleteId = athleteId;
+	if (!resolvedAthleteId) {
+		const athlete = await getAthlete(accessToken);
+		resolvedAthleteId = athlete.id;
+	}
+
+	const [activities, stats] = await Promise.all([
+		getAthleteActivities(accessToken, 20),
+		getAthleteStats(accessToken, resolvedAthleteId)
+	]);
+
+	return {
+		...config,
+		stats: calculateAthleteStats(activities, stats),
+		recentRuns: transformActivitiesToRuns(activities.slice(0, 5))
+	};
+}
+
+export async function fetchAthleteDataFromAccessToken(
+	accessToken: string,
+	config: AthleteConfig,
+	athleteId?: number
+): Promise<Athlete> {
+	return buildAthleteFromAccessToken(accessToken, config, athleteId);
+}
+
+export async function fetchAthleteDataWithRefreshToken(
+	config: AthleteConfig,
+	clientId: string,
+	clientSecret: string,
+	refreshToken: string,
+	athleteId?: number
+): Promise<Athlete> {
+	const tokenResponse = await refreshAccessToken(clientId, clientSecret, refreshToken);
+	return buildAthleteFromAccessToken(
+		tokenResponse.access_token,
+		config,
+		athleteId || tokenResponse.athlete?.id
+	);
 }
 
 export function getStravaAuthUrl(clientId: string, redirectUri: string, state: string): string {
