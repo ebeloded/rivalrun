@@ -1,93 +1,188 @@
 <script lang="ts">
+  const EVENT_TITLE = 'OAK BAY HALF - RIVALRY MODE';
+  const ZHENYA_PROB = 62;
+  const ELLZ_PROB = 38;
+  const COUNTDOWN_DAYS = 26;
+
+  const zhenyaImage = '/src/lib/assets/zhenya-profile-comic-v2.jpeg';
+  const ellzImage = '/src/lib/assets/elliot-profile-comic-v7a.jpeg';
+
   let { data } = $props();
 
-  function calculateWinProb() {
-    const z = data.zhenya.stats;
-    const e = data.ellz.stats;
+  const statsRows = $derived([
+    {
+      label: 'Weekly Mileage',
+      unit: 'km',
+      icon: '🛣️',
+      left: data.zhenya.stats.weeklyMileageKm,
+      right: data.ellz.stats.weeklyMileageKm
+    },
+    {
+      label: '4 Week Volume',
+      unit: 'km',
+      icon: '🗓️',
+      left: data.zhenya.stats.monthlyVolumeKm,
+      right: data.ellz.stats.monthlyVolumeKm
+    },
+    {
+      label: 'Longest Run',
+      unit: 'km',
+      icon: '⛰️',
+      left: data.zhenya.stats.longestRunKm,
+      right: data.ellz.stats.longestRunKm
+    },
+    {
+      label: 'Avg Pace',
+      unit: '/km',
+      icon: '⏱️',
+      left: data.zhenya.stats.avgPaceMinPerKm,
+      right: data.ellz.stats.avgPaceMinPerKm,
+      inverse: true
+    },
+    {
+      label: 'Consistency',
+      unit: '%',
+      icon: '🔗',
+      left: data.zhenya.stats.consistencyScore,
+      right: data.ellz.stats.consistencyScore
+    }
+  ]);
 
-    const maxMileage = Math.max(z.weeklyMileageKm, e.weeklyMileageKm) || 1;
-    const maxLongRun = Math.max(z.longestRunKm, e.longestRunKm) || 1;
-    const minPace = Math.min(z.avgPaceMinPerKm, e.avgPaceMinPerKm) || 1;
-    const maxConsistency = Math.max(z.consistencyScore, e.consistencyScore) || 1;
+  const timeline = [
+    { week: 'WEEK 1', left: 'Easy Run', right: 'Hill Sprints' },
+    { week: 'WEEK 2', left: 'Tempo 10k', right: 'Speed Session' },
+    { week: 'WEEK 3', left: 'Long Run 22k', right: 'Long Run 24k' },
+    { week: 'WEEK 4', left: 'Recovery Block', right: 'Recovery Block' },
+    { week: 'WEEK 5', left: 'Race Pace Tune', right: 'Race Pace Tune' },
+    { week: 'WEEK 6', left: 'Race Prep', right: 'Race Prep' }
+  ];
 
-    const zScore =
-      (z.weeklyMileageKm / maxMileage) * 0.3 +
-      (z.longestRunKm / maxLongRun) * 0.25 +
-      (minPace / z.avgPaceMinPerKm) * 0.25 +
-      (z.consistencyScore / maxConsistency) * 0.2;
-
-    const eScore =
-      (e.weeklyMileageKm / maxMileage) * 0.3 +
-      (e.longestRunKm / maxLongRun) * 0.25 +
-      (minPace / e.avgPaceMinPerKm) * 0.25 +
-      (e.consistencyScore / maxConsistency) * 0.2;
-
-    const total = zScore + eScore;
-    return Math.round((zScore / total) * 100);
+  function formatPace(value: number): string {
+    const minutes = Math.floor(value);
+    const seconds = Math.round((value - minutes) * 60)
+      .toString()
+      .padStart(2, '0');
+    return `${minutes}:${seconds}`;
   }
 
-  const zhenyaWinProb = $derived(calculateWinProb());
-  const ellzWinProb = $derived(100 - zhenyaWinProb);
+  function rowWinnerClass(left: number, right: number, inverse = false, side: 'left' | 'right') {
+    const leftWins = inverse ? left < right : left > right;
+    const rightWins = inverse ? right < left : right > left;
+
+    if (side === 'left') return leftWins ? 'is-winning-red' : rightWins ? 'is-losing-red' : '';
+    return rightWins ? 'is-winning-green' : leftWins ? 'is-losing-green' : '';
+  }
 </script>
 
-<main>
-  <h1>RivalRun</h1>
+<main class="rivalrun-page">
+  <div class="poster-shell">
+    <header class="poster-header">
+      <div class="brand-mark">
+        <span class="brand-word">RIVALRUN</span>
+      </div>
+      <h1>{EVENT_TITLE}</h1>
+      <a class="strava-chip" href="/api/strava/authorize?athlete=zhenya">CONNECT STRAVA</a>
+    </header>
 
-  <section>
-    <h2>Win Probability</h2>
-    <p>{data.zhenya.name}: {zhenyaWinProb}%</p>
-    <p>{data.ellz.name}: {ellzWinProb}%</p>
-  </section>
+    <section class="hero-row">
+      <article class="hero-side hero-side-red">
+        <p class="speech-bubble">"You're going down (in pace)!"</p>
+        <img src={zhenyaImage} alt="Zhenya in comic running pose" />
+        <div class="identity">
+          <h2>ZHENYA</h2>
+          <p>The Red Rocket</p>
+        </div>
+        <p class="status-pill">STRAVA: {data.zhenyaConnected ? 'CONNECTED' : 'DEMO'}</p>
+      </article>
 
-  <section>
-    <h2>{data.zhenya.name}</h2>
-    <p>Connected to Strava: {data.zhenyaConnected ? 'yes' : 'no'}</p>
+      <article class="hero-side hero-side-green">
+        <p class="speech-bubble">"See you at the finish!"</p>
+        <img src={ellzImage} alt="Ellz in comic running pose" />
+        <div class="identity">
+          <h2>ELLZ</h2>
+          <p>Green Machine</p>
+        </div>
+        <p class="status-pill">STRAVA: {data.ellzConnected ? 'CONNECTED' : 'DEMO'}</p>
+      </article>
+    </section>
 
-    {#if !data.zhenyaConnected}
-      <a href="/api/strava/authorize?athlete=zhenya">Connect Strava</a>
-    {/if}
+    <section class="comparison-section probability-section">
+      <div class="section-title">WIN PROBABILITY</div>
+      <div class="probability-track">
+        <div class="probability-fill probability-fill-red" style={`width: ${ZHENYA_PROB}%`}>
+          <span>ZHENYA {ZHENYA_PROB}%</span>
+        </div>
+        <div class="probability-fill probability-fill-green" style={`width: ${ELLZ_PROB}%`}>
+          <span>ELLZ {ELLZ_PROB}%</span>
+        </div>
+      </div>
+      <div class="countdown-row">
+        <div class="countdown-card">
+          <p>NEXT RACE</p>
+          <strong>{COUNTDOWN_DAYS} DAYS</strong>
+        </div>
+      </div>
+    </section>
 
-    <h3>Stats</h3>
-    <ul>
-      <li>Weekly mileage (km): {data.zhenya.stats.weeklyMileageKm}</li>
-      <li>Monthly volume (km): {data.zhenya.stats.monthlyVolumeKm}</li>
-      <li>Longest run (km): {data.zhenya.stats.longestRunKm}</li>
-      <li>Average pace (min/km): {data.zhenya.stats.avgPaceMinPerKm}</li>
-      <li>Consistency score: {data.zhenya.stats.consistencyScore}</li>
-      <li>Total runs: {data.zhenya.stats.totalRuns}</li>
-    </ul>
-
-    <h3>Recent Runs</h3>
-    <ul>
-      {#each data.zhenya.recentRuns as run}
-        <li>{run.date} - {run.title} ({run.distanceKm} km)</li>
+    <section class="comparison-section">
+      <div class="section-title section-title-tape">TALE OF THE TAPE</div>
+      {#each statsRows as row}
+        <div class="compare-row">
+          <div class={`value-cell value-cell-red ${rowWinnerClass(row.left, row.right, row.inverse, 'left')}`}>
+            <span class="value">{row.label === 'Avg Pace' ? formatPace(row.left) : row.left}</span>
+            <span class="unit">{row.unit}</span>
+          </div>
+          <div class="metric-cell">
+            <span>{row.label}</span>
+            <small>{row.icon}</small>
+          </div>
+          <div class={`value-cell value-cell-green ${rowWinnerClass(row.left, row.right, row.inverse, 'right')}`}>
+            <span class="value">{row.label === 'Avg Pace' ? formatPace(row.right) : row.right}</span>
+            <span class="unit">{row.unit}</span>
+          </div>
+        </div>
       {/each}
-    </ul>
-  </section>
+    </section>
 
-  <section>
-    <h2>{data.ellz.name}</h2>
-    <p>Connected to Strava: {data.ellzConnected ? 'yes' : 'no'}</p>
-
-    {#if data.ellzUsingMockData}
-      <p>Using dummy data until separate Ellz Strava app/token is configured.</p>
-    {/if}
-
-    <h3>Stats</h3>
-    <ul>
-      <li>Weekly mileage (km): {data.ellz.stats.weeklyMileageKm}</li>
-      <li>Monthly volume (km): {data.ellz.stats.monthlyVolumeKm}</li>
-      <li>Longest run (km): {data.ellz.stats.longestRunKm}</li>
-      <li>Average pace (min/km): {data.ellz.stats.avgPaceMinPerKm}</li>
-      <li>Consistency score: {data.ellz.stats.consistencyScore}</li>
-      <li>Total runs: {data.ellz.stats.totalRuns}</li>
-    </ul>
-
-    <h3>Recent Runs</h3>
-    <ul>
-      {#each data.ellz.recentRuns as run}
-        <li>{run.date} - {run.title} ({run.distanceKm} km)</li>
+    <section class="comparison-section">
+      <div class="section-title">RECENT WORKOUTS</div>
+      <div class="compare-row compare-row-header">
+        <div class="metric-side metric-side-red">ZHENYA</div>
+        <div class="metric-cell">TYPE</div>
+        <div class="metric-side metric-side-green">ELLZ</div>
+      </div>
+      {#each Array.from({ length: Math.min(data.zhenya.recentRuns.length, data.ellz.recentRuns.length, 3) }) as _, index}
+        <div class="compare-row">
+          <div class="run-cell run-cell-red">
+            <span>{data.zhenya.recentRuns[index].title}</span>
+            <small>{data.zhenya.recentRuns[index].distanceKm} km</small>
+          </div>
+          <div class="metric-cell">{data.zhenya.recentRuns[index].type.replace('_', ' ')}</div>
+          <div class="run-cell run-cell-green">
+            <span>{data.ellz.recentRuns[index].title}</span>
+            <small>{data.ellz.recentRuns[index].distanceKm} km</small>
+          </div>
+        </div>
       {/each}
-    </ul>
-  </section>
+    </section>
+
+    <section class="comparison-section timeline-section">
+      <div class="section-title">TRAINING TIMELINE</div>
+      {#each timeline as item}
+        <div class="compare-row timeline-row">
+          <div class="timeline-note timeline-note-red">{item.left}</div>
+          <div class="metric-cell">
+            <span>{item.week}</span>
+          </div>
+          <div class="timeline-note timeline-note-green">{item.right}</div>
+        </div>
+      {/each}
+    </section>
+
+    <footer class="poster-footer">
+      <span>RIVALRUN COMIC EDITION</span>
+      <span>OAK BAY HALF</span>
+      <span>TRAIN HARD. RACE KIND.</span>
+    </footer>
+  </div>
 </main>
