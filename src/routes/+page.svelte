@@ -1,4 +1,16 @@
 <script lang="ts">
+  import vsBurst from '$lib/assets/icons/vs-burst.png';
+  import nextRaceBadge from '$lib/assets/icons/next-race-badge.png';
+  import iconMileage from '$lib/assets/icons/stat-mileage.png';
+  import iconVolume from '$lib/assets/icons/stat-volume.png';
+  import iconLongestRun from '$lib/assets/icons/stat-longest-run.png';
+  import iconPace from '$lib/assets/icons/stat-pace.png';
+  import iconConsistency from '$lib/assets/icons/stat-consistency.png';
+  import iconRun from '$lib/assets/icons/workout-run.png';
+  import iconSpeed from '$lib/assets/icons/workout-speed.png';
+  import iconLongRun from '$lib/assets/icons/workout-long-run.png';
+  import iconHills from '$lib/assets/icons/workout-hills.png';
+
   const EVENT_TITLE = 'OAK BAY HALF - RIVALRY MODE';
   const ZHENYA_PROB = 62;
   const ELLZ_PROB = 38;
@@ -7,34 +19,41 @@
   const zhenyaImage = '/src/lib/assets/zhenya-profile-comic-v2.jpeg';
   const ellzImage = '/src/lib/assets/elliot-profile-comic-v7a.jpeg';
 
+  const workoutIcons: Record<string, string> = {
+    run: iconRun,
+    long_run: iconLongRun,
+    speed: iconSpeed,
+    hills: iconHills
+  };
+
   let { data } = $props();
 
   const statsRows = $derived([
     {
       label: 'Weekly Mileage',
       unit: 'km',
-      icon: '🛣️',
+      icon: iconMileage,
       left: data.zhenya.stats.weeklyMileageKm,
       right: data.ellz.stats.weeklyMileageKm
     },
     {
       label: '4 Week Volume',
       unit: 'km',
-      icon: '🗓️',
+      icon: iconVolume,
       left: data.zhenya.stats.monthlyVolumeKm,
       right: data.ellz.stats.monthlyVolumeKm
     },
     {
       label: 'Longest Run',
       unit: 'km',
-      icon: '⛰️',
+      icon: iconLongestRun,
       left: data.zhenya.stats.longestRunKm,
       right: data.ellz.stats.longestRunKm
     },
     {
       label: 'Avg Pace',
       unit: '/km',
-      icon: '⏱️',
+      icon: iconPace,
       left: data.zhenya.stats.avgPaceMinPerKm,
       right: data.ellz.stats.avgPaceMinPerKm,
       inverse: true
@@ -42,7 +61,7 @@
     {
       label: 'Consistency',
       unit: '%',
-      icon: '🔗',
+      icon: iconConsistency,
       left: data.zhenya.stats.consistencyScore,
       right: data.ellz.stats.consistencyScore
     }
@@ -81,28 +100,19 @@
         <span class="brand-word">RIVALRUN</span>
       </div>
       <h1>{EVENT_TITLE}</h1>
-      <a class="strava-chip" href="/api/strava/authorize?athlete=zhenya">CONNECT STRAVA</a>
     </header>
 
     <section class="hero-row">
       <article class="hero-side hero-side-red">
-        <p class="speech-bubble">"You're going down (in pace)!"</p>
         <img src={zhenyaImage} alt="Zhenya in comic running pose" />
-        <div class="identity">
-          <h2>ZHENYA</h2>
-          <p>The Red Rocket</p>
-        </div>
-        <p class="status-pill">STRAVA: {data.zhenyaConnected ? 'CONNECTED' : 'DEMO'}</p>
+        <h2 class="hero-name hero-name-left">ZHENYA</h2>
       </article>
 
+      <img src={vsBurst} alt="VS" class="vs-overlay" />
+
       <article class="hero-side hero-side-green">
-        <p class="speech-bubble">"See you at the finish!"</p>
         <img src={ellzImage} alt="Ellz in comic running pose" />
-        <div class="identity">
-          <h2>ELLZ</h2>
-          <p>Green Machine</p>
-        </div>
-        <p class="status-pill">STRAVA: {data.ellzConnected ? 'CONNECTED' : 'DEMO'}</p>
+        <h2 class="hero-name hero-name-right">ELLZ</h2>
       </article>
     </section>
 
@@ -117,9 +127,10 @@
         </div>
       </div>
       <div class="countdown-row">
+        <img src={nextRaceBadge} alt="Next Race: Oak Bay Half" class="badge-img" />
         <div class="countdown-card">
-          <p>NEXT RACE</p>
-          <strong>{COUNTDOWN_DAYS} DAYS</strong>
+          <span class="countdown-number">{COUNTDOWN_DAYS}</span>
+          <span class="countdown-label">DAYS</span>
         </div>
       </div>
     </section>
@@ -133,8 +144,8 @@
             <span class="unit">{row.unit}</span>
           </div>
           <div class="metric-cell">
+            <img src={row.icon} alt={row.label} class="stat-icon" />
             <span>{row.label}</span>
-            <small>{row.icon}</small>
           </div>
           <div class={`value-cell value-cell-green ${rowWinnerClass(row.left, row.right, row.inverse, 'right')}`}>
             <span class="value">{row.label === 'Avg Pace' ? formatPace(row.right) : row.right}</span>
