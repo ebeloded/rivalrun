@@ -10,14 +10,13 @@
   import iconSpeed from '$lib/assets/icons/workout-speed.png';
   import iconLongRun from '$lib/assets/icons/workout-long-run.png';
   import iconHills from '$lib/assets/icons/workout-hills.png';
+  import zhenyaImage from '$lib/assets/zhenya-profile-comic-v2.jpeg';
+  import ellzImage from '$lib/assets/elliot-profile-comic-v7a-buffed.png';
 
   const EVENT_TITLE = 'OAK BAY HALF - RIVALRY MODE';
   const ZHENYA_PROB = 62;
   const ELLZ_PROB = 38;
   const COUNTDOWN_DAYS = 26;
-
-  const zhenyaImage = '/src/lib/assets/zhenya-profile-comic-v2.jpeg';
-  const ellzImage = '/src/lib/assets/elliot-profile-comic-v7a.jpeg';
 
   const workoutIcons: Record<string, string> = {
     run: iconRun,

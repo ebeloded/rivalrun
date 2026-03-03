@@ -22,7 +22,11 @@
 			"binding": "RIVALRUN_KV",
 			"id": "06759f876cef4cd5a384d4141ab4141d"
 		}
-	]
+	],
+	"routes": [
+		{ "pattern": "rivalrun.zhenya.ca", "custom_domain": true }
+	],
+	"workers_dev": true
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
