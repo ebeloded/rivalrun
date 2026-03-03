@@ -321,7 +321,6 @@
 
   .value-cell,
   .run-cell,
-  .timeline-note,
   .metric-side,
   .metric-cell {
     border-radius: 10px;
@@ -377,16 +376,14 @@
   }
 
   .run-cell-red,
-  .metric-side-red,
-  .timeline-note-red {
+  .metric-side-red {
     color: #b91c1c;
     border-left: 4px solid var(--zhenya-primary);
     background: linear-gradient(135deg, #fff5f5 0%, #fde8e8 100%);
   }
 
   .run-cell-green,
-  .metric-side-green,
-  .timeline-note-green {
+  .metric-side-green {
     color: #15803d;
     border-right: 4px solid var(--ellz-primary);
     background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
@@ -394,8 +391,6 @@
 
   .run-cell-red::before,
   .run-cell-green::before,
-  .timeline-note-red::before,
-  .timeline-note-green::before,
   .metric-side-red::before,
   .metric-side-green::before {
     display: none;
@@ -459,9 +454,6 @@
     color: #555;
   }
 
-  .timeline-row .metric-cell span {
-    font-size: clamp(0.73rem, 1.2vw, 1rem);
-  }
 
   /* --- WINNING STATE --- */
   .is-winning-red,
@@ -538,7 +530,6 @@
 
     .value-cell,
     .run-cell,
-    .timeline-note,
     .metric-side,
     .metric-cell {
       min-height: 42px;

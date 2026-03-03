@@ -13,10 +13,40 @@
   import zhenyaImage from '$lib/assets/zhenya-profile-comic-v2.jpeg';
   import ellzImage from '$lib/assets/elliot-profile-comic-v7a-buffed.png';
 
+  let { data } = $props();
+
   const EVENT_TITLE = 'OAK BAY HALF - RIVALRY MODE';
-  const ZHENYA_PROB = 62;
-  const ELLZ_PROB = 38;
-  const COUNTDOWN_DAYS = 26;
+  const RACE_DATE = new Date('2026-05-24');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const COUNTDOWN_DAYS = Math.max(0, Math.ceil((RACE_DATE.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+
+  function calcWinProb(a: typeof data.zhenya, b: typeof data.ellz): number {
+    // Weighted factors (normalized 0-1): weekly mileage 30%, long run 25%, pace 25%, consistency 20%
+    const normalize = (val: number, lo: number, hi: number) =>
+      hi === lo ? 0.5 : Math.max(0, Math.min(1, (val - lo) / (hi - lo)));
+
+    const mileageLo = Math.min(a.stats.weeklyMileageKm, b.stats.weeklyMileageKm);
+    const mileageHi = Math.max(a.stats.weeklyMileageKm, b.stats.weeklyMileageKm);
+    const longLo = Math.min(a.stats.longestRunKm, b.stats.longestRunKm);
+    const longHi = Math.max(a.stats.longestRunKm, b.stats.longestRunKm);
+    const paceLo = Math.min(a.stats.avgPaceMinPerKm, b.stats.avgPaceMinPerKm);
+    const paceHi = Math.max(a.stats.avgPaceMinPerKm, b.stats.avgPaceMinPerKm);
+    const consLo = Math.min(a.stats.consistencyScore, b.stats.consistencyScore);
+    const consHi = Math.max(a.stats.consistencyScore, b.stats.consistencyScore);
+
+    const score =
+      normalize(a.stats.weeklyMileageKm, mileageLo, mileageHi) * 0.30 +
+      normalize(a.stats.longestRunKm, longLo, longHi) * 0.25 +
+      // pace: lower is better, so invert
+      normalize(b.stats.avgPaceMinPerKm, paceLo, paceHi) * 0.25 +
+      normalize(a.stats.consistencyScore, consLo, consHi) * 0.20;
+
+    return Math.round(score * 100);
+  }
+
+  const ZHENYA_PROB = $derived(calcWinProb(data.zhenya, data.ellz));
+  const ELLZ_PROB = $derived(100 - ZHENYA_PROB);
 
   const workoutIcons: Record<string, string> = {
     run: iconRun,
@@ -24,8 +54,6 @@
     speed: iconSpeed,
     hills: iconHills
   };
-
-  let { data } = $props();
 
   const statsRows = $derived([
     {
@@ -65,15 +93,6 @@
       right: data.ellz.stats.consistencyScore
     }
   ]);
-
-  const timeline = [
-    { week: 'WEEK 1', left: 'Easy Run', right: 'Hill Sprints' },
-    { week: 'WEEK 2', left: 'Tempo 10k', right: 'Speed Session' },
-    { week: 'WEEK 3', left: 'Long Run 22k', right: 'Long Run 24k' },
-    { week: 'WEEK 4', left: 'Recovery Block', right: 'Recovery Block' },
-    { week: 'WEEK 5', left: 'Race Pace Tune', right: 'Race Pace Tune' },
-    { week: 'WEEK 6', left: 'Race Prep', right: 'Race Prep' }
-  ];
 
   function formatPace(value: number): string {
     const minutes = Math.floor(value);
@@ -172,19 +191,6 @@
             <span>{data.ellz.recentRuns[index].title}</span>
             <small>{data.ellz.recentRuns[index].distanceKm} km</small>
           </div>
-        </div>
-      {/each}
-    </section>
-
-    <section class="comparison-section timeline-section">
-      <div class="section-title">TRAINING TIMELINE</div>
-      {#each timeline as item}
-        <div class="compare-row timeline-row">
-          <div class="timeline-note timeline-note-red">{item.left}</div>
-          <div class="metric-cell">
-            <span>{item.week}</span>
-          </div>
-          <div class="timeline-note timeline-note-green">{item.right}</div>
         </div>
       {/each}
     </section>
