@@ -353,12 +353,6 @@ export async function fetchAthleteData(
 	clientId: string,
 	clientSecret: string
 ): Promise<Athlete> {
-	// Check cache first
-	const cachedData = await kv.get(`athletes:${athleteKey}`, 'json');
-	if (cachedData) {
-		return cachedData as Athlete;
-	}
-
 	// Get stored tokens
 	const storedTokens = await kv.get<StoredTokens>(`tokens:${athleteKey}`, 'json');
 	if (!storedTokens) {
@@ -398,14 +392,7 @@ export async function fetchAthleteData(
 		athleteId = athlete.id;
 	}
 
-	const athlete = await buildAthleteFromAccessToken(accessToken, config, athleteId);
-
-	// Cache for 1 hour
-	await kv.put(`athletes:${athleteKey}`, JSON.stringify(athlete), {
-		expirationTtl: 3600
-	});
-
-	return athlete;
+	return buildAthleteFromAccessToken(accessToken, config, athleteId);
 }
 
 async function buildAthleteFromAccessToken(
