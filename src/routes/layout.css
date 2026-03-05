@@ -100,17 +100,14 @@
 
   .hero-side-red {
     justify-content: flex-end;
-  }
-
-  .hero-side-green {
-    justify-content: flex-start;
-  }
-
-  .hero-side-red {
     background:
       radial-gradient(circle at center right, #ff8b8b 0%, transparent 60%),
       repeating-conic-gradient(from 0deg at 100% 0%, rgba(0, 0, 0, 0.2) 0deg 2deg, transparent 2deg 8deg),
       var(--zhenya-primary);
+  }
+
+  .hero-side-green {
+    justify-content: flex-start;
   }
 
   .hero-side-green {
@@ -421,8 +418,6 @@
   }
 
   .value-cell,
-  .run-cell,
-  .metric-side,
   .metric-cell {
     border-radius: 10px;
     min-height: 48px;
@@ -472,31 +467,6 @@
     background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
   }
 
-  .value-cell-red::before,
-  .value-cell-green::before {
-    display: none;
-  }
-
-  .run-cell-red,
-  .metric-side-red {
-    color: #b91c1c;
-    border-left: 4px solid var(--zhenya-primary);
-    background: linear-gradient(135deg, #fff5f5 0%, #fde8e8 100%);
-  }
-
-  .run-cell-green,
-  .metric-side-green {
-    color: #15803d;
-    border-right: 4px solid var(--ellz-primary);
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-  }
-
-  .run-cell-red::before,
-  .run-cell-green::before,
-  .metric-side-red::before,
-  .metric-side-green::before {
-    display: none;
-  }
 
   /* --- METRIC CELL (center column) --- */
   .metric-cell {
@@ -530,32 +500,6 @@
     z-index: 2;
     position: relative;
   }
-
-  /* --- RUN CELLS --- */
-  .run-cell {
-    position: relative;
-    flex-direction: column;
-    gap: 0.15rem;
-    align-items: flex-start;
-    text-align: left;
-    padding: 0.35rem 0.55rem;
-    background: linear-gradient(180deg, #fffef7 0%, #f1e8d2 100%);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  }
-
-  .run-cell span {
-    font-weight: 700;
-    font-size: clamp(0.72rem, 1.2vw, 1rem);
-    line-height: 1;
-    color: #121212;
-  }
-
-  .run-cell small {
-    font-size: clamp(0.66rem, 1vw, 0.85rem);
-    line-height: 1;
-    color: #555;
-  }
-
 
   /* --- STRENGTH BARS --- */
   .strength-bar-row {
@@ -940,8 +884,6 @@
     }
 
     .value-cell,
-    .run-cell,
-    .metric-side,
     .metric-cell {
       min-height: 42px;
       border-radius: 8px;
