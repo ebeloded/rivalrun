@@ -407,14 +407,14 @@ async function buildAthleteFromAccessToken(
 	}
 
 	const [activities, stats] = await Promise.all([
-		getAthleteActivities(accessToken, 20),
+		getAthleteActivities(accessToken, 50),
 		getAthleteStats(accessToken, resolvedAthleteId)
 	]);
 
 	return {
 		...config,
 		stats: calculateAthleteStats(activities, stats),
-		recentRuns: transformActivitiesToRuns(activities.slice(0, 5))
+		recentRuns: transformActivitiesToRuns(activities)
 	};
 }
 
